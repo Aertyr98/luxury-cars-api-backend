@@ -1,0 +1,450 @@
+{
+  "paths": {
+    "/cars/brands": {
+      "get": {
+        "summary": "Retrieve a list of all unique car brands available for filtering.",
+        "tags": [
+          "Cars"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved list of unique brands.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "example": "BMW"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/cars": {
+      "get": {
+        "summary": "Retrieve a list of all cars with optional brand filtering and pagination.",
+        "tags": [
+          "Cars"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by car brand (e.g., BMW)."
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "Page number for pagination."
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "description": "Number of items per page. Defaults to config value (10)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved paginated car list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Car"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "totalItems": { "type": "integer" },
+                        "itemsPerPage": { "type": "integer" },
+                        "currentPage": { "type": "integer" },
+                        "totalPages": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new car entry (Admin Only). Requires form-data.",
+        "tags": [
+          "Cars"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brand": {
+                    "type": "string",
+                    "example": "Ford"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "Ford Mustang Black"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "prices": {
+                    "type": "string",
+                    "example": "[1250, 1150, 1000]",
+                    "description": "A JSON stringified array of 3 numbers."
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The image file (e.g., .png, .jpg) to upload."
+                  },
+                  "image_url": {
+                    "type": "string",
+                    "description": "Alternative to file: an external image URL. (Optional if image file provided)"
+                  }
+                },
+                "required": [
+                  "brand",
+                  "title",
+                  "text",
+                  "prices"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Car successfully created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid car data provided."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/cars/{id}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          },
+          "description": "ID of the car to update, delete, or retrieve."
+        }
+      ],
+      "get": {
+        "summary": "Retrieve a single car by ID (User/Admin).",
+        "tags": [
+          "Cars"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved car details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Car not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "put": {
+        "summary": "Update an existing car by ID (Admin Only). Requires form-data.",
+        "tags": [
+          "Cars"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brand": {
+                    "type": "string",
+                    "example": "Ford"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "Ford Mustang Black put"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "prices": {
+                    "type": "string",
+                    "example": "[1250, 1150, 1000]",
+                    "description": "A JSON stringified array of 3 numbers."
+                  },
+                  "image_url": {
+                    "type": "string",
+                    "description": "If no new image is uploaded, send the existing image_url (e.g., /images/old.png) to keep it."
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "A new image file (optional). If provided, it replaces the old one."
+                  }
+                },
+                "required": [
+                  "brand",
+                  "title",
+                  "text",
+                  "prices"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Car updated successfully."
+          },
+          "404": {
+            "description": "Car not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a car by ID (Admin Only).",
+        "tags": [
+          "Cars"
+        ],
+        "responses": {
+          "200": {
+            "description": "Car deleted successfully."
+          },
+          "404": {
+            "description": "Car not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/order": {
+      "post": {
+        "summary": "Create a new car rental order.",
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order successfully created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Order created successfully."
+                    },
+                    "orderId": {
+                      "type": "integer",
+                      "example": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Car": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "brand": {
+            "type": "string",
+            "example": "BMW"
+          },
+          "title": {
+            "type": "string",
+            "example": "BMW M4 Competition"
+          },
+          "text": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1450,
+              1300,
+              1100
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CarInput": {
+        "type": "object",
+        "description": "This schema is used for describing form fields (see multipart/form-data), not a direct JSON body.",
+        "required": [
+          "brand",
+          "title",
+          "text",
+          "prices",
+          "image_url"
+        ],
+        "properties": {
+          "brand": {
+            "type": "string",
+            "example": "Ford"
+          },
+          "title": {
+            "type": "string",
+            "example": "Ford Mustang Black"
+          },
+          "text": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1250,
+              1150,
+              1000
+            ]
+          }
+        }
+      },
+      "OrderInput": {
+        "type": "object",
+        "required": [
+          "car_id",
+          "name",
+          "phone",
+          "delivery_address",
+          "rent_days",
+          "total_price"
+        ],
+        "properties": {
+          "car_id": {
+            "type": "integer",
+            "example": 1,
+            "description": "ID of the rented car."
+          },
+          "name": {
+            "type": "string",
+            "example": "John Smith"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+48123456789"
+          },
+          "delivery_address": {
+            "type": "string",
+            "example": "Example St., 1"
+          },
+          "rent_days": {
+            "type": "integer",
+            "example": 3
+          },
+          "total_price": {
+            "type": "integer",
+            "example": 4350
+          }
+        }
+      }
+    }
+  },
+  "swagger": "2.0",
+  "info": {}
+}
